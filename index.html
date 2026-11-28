@@ -1,0 +1,505 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080a12">
+<title>Gesture FX — Your Hands, Your Imagination</title>
+
+<style>
+:root {
+  --bg: #080a12;
+  --panel: #111522;
+  --border: #252b40;
+  --purple: #a855f7;
+  --blue: #38bdf8;
+  --text: #f5f5ff;
+  --muted: #9299ad;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  min-height: 100vh;
+  background-image:
+    radial-gradient(ellipse at 50% -20%, #39205b55, transparent 55%);
+}
+
+header {
+  height: 72px;
+  padding: 0 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.logo span {
+  color: var(--purple);
+}
+
+.status {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  height: 8px;
+  width: 8px;
+  border-radius: 50%;
+  background: #777;
+}
+
+.dot.active {
+  background: #22c55e;
+  box-shadow: 0 0 10px #22c55e;
+}
+
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 35px 20px;
+}
+
+.intro {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.intro h1 {
+  font-size: clamp(27px, 5vw, 46px);
+  margin-bottom: 10px;
+}
+
+.intro h1 span {
+  background: linear-gradient(90deg, #a855f7, #38bdf8);
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.intro p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 20px;
+}
+
+.camera-panel,
+.effects-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 16px;
+}
+
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.panel-heading h3 {
+  font-size: 15px;
+}
+
+.camera-area {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background:
+    radial-gradient(circle at center, #1b2440, #080a12 75%);
+  border: 1px solid #303850;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+video, canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  display: none;
+}
+
+canvas {
+  pointer-events: none;
+}
+
+.placeholder {
+  text-align: center;
+  color: var(--muted);
+  padding: 20px;
+}
+
+.camera-icon {
+  font-size: 45px;
+  margin-bottom: 12px;
+}
+
+.placeholder p {
+  font-size: 13px;
+}
+
+.camera-controls {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+button {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  background: #1a2030;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: .2s;
+}
+
+button:hover {
+  border-color: var(--purple);
+  background: #29203e;
+}
+
+.primary {
+  background: linear-gradient(100deg, #9333ea, #6366f1);
+  border: none;
+  flex: 1;
+}
+
+.primary:hover {
+  opacity: .9;
+  background: linear-gradient(100deg, #9333ea, #6366f1);
+}
+
+.effects-panel h3 {
+  margin-bottom: 15px;
+}
+
+.effect {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 10px;
+  text-align: left;
+  background: #171c2a;
+}
+
+.effect.selected {
+  border-color: var(--purple);
+  background: #302047;
+  box-shadow: 0 0 12px #a855f722;
+}
+
+.effect-icon {
+  font-size: 24px;
+}
+
+.effect-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.effect-info small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.info-box {
+  background: #0b1020;
+  border: 1px solid var(--border);
+  padding: 14px;
+  border-radius: 12px;
+  margin-top: 20px;
+}
+
+.info-box h4 {
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+
+.info-box p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+footer {
+  text-align: center;
+  padding: 30px 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media(max-width: 750px) {
+  header {
+    padding: 0 18px;
+  }
+
+  main {
+    padding: 25px 14px;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .camera-area {
+    aspect-ratio: 4 / 5;
+    max-height: 520px;
+  }
+
+  .effects-panel {
+    order: 2;
+  }
+
+  .camera-controls {
+    flex-wrap: wrap;
+  }
+
+  .camera-controls button {
+    min-height: 46px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">GESTURE<span> FX</span></div>
+  <div class="status">
+    <span class="dot" id="statusDot"></span>
+    <span id="statusText">SYSTEM OFFLINE</span>
+  </div>
+</header>
+
+<main>
+
+  <section class="intro">
+    <h1>Your Hands. <span>Your Imagination.</span></h1>
+    <p>Turn real-world gestures into digital experiences.</p>
+  </section>
+
+  <section class="workspace">
+
+    <div class="camera-panel">
+      <div class="panel-heading">
+        <h3>◉ Live Camera</h3>
+        <span style="font-size:11px;color:#9299ad"
+        id="cameraLabel">Camera inactive</span>
+      </div>
+
+      <div class="camera-area">
+
+        <div class="placeholder" id="placeholder">
+          <div class="camera-icon">✧</div>
+          <h3>Ready to activate?</h3>
+          <p>Allow camera access to begin your experience.</p>
+        </div>
+
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="canvas"></canvas>
+
+      </div>
+
+      <div class="camera-controls">
+        <button class="primary" id="startBtn">
+          Start Camera ↗
+        </button>
+
+        <button id="switchBtn">⇄ Switch</button>
+        <button id="stopBtn">Stop</button>
+      </div>
+    </div>
+
+    <aside class="effects-panel">
+
+      <h3>✦ Visual Effects</h3>
+
+      <button class="effect selected" data-effect="orb">
+        <span class="effect-icon">🔮</span>
+        <span class="effect-info">
+          <strong>Energy Orb</strong>
+          <small>Glowing energy sphere</small>
+        </span>
+      </button>
+
+      <button class="effect" data-effect="lightning">
+        <span class="effect-icon">⚡</span>
+        <span class="effect-info">
+          <strong>Lightning</strong>
+          <small>Electric energy</small>
+        </span>
+      </button>
+
+      <button class="effect" data-effect="fire">
+        <span class="effect-icon">🔥</span>
+        <span class="effect-info">
+          <strong>Fire</strong>
+          <small>Flame particles</small>
+        </span>
+      </button>
+
+      <button class="effect" data-effect="hologram">
+        <span class="effect-icon">💠</span>
+        <span class="effect-info">
+          <strong>Hologram</strong>
+          <small>Futuristic projection</small>
+        </span>
+      </button>
+
+      <div class="info-box">
+        <h4>✧ How to use</h4>
+        <p>
+          1. Start your camera.<br>
+          2. Show your hand clearly.<br>
+          3. Select a visual effect.<br>
+          4. Control the experience with gestures.
+        </p>
+      </div>
+
+    </aside>
+
+  </section>
+
+</main>
+
+<footer>
+  GESTURE FX · Built with imagination ✦
+</footer>
+
+<script>
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const startBtn = document.getElementById("startBtn");
+const stopBtn = document.getElementById("stopBtn");
+const switchBtn = document.getElementById("switchBtn");
+
+const placeholder = document.getElementById("placeholder");
+const statusDot = document.getElementById("statusDot");
+const statusText = document.getElementById("statusText");
+const cameraLabel = document.getElementById("cameraLabel");
+
+let stream = null;
+let facingMode = "user";
+let selectedEffect = "orb";
+
+async function startCamera() {
+  try {
+    stopCamera();
+
+    statusText.textContent = "CONNECTING...";
+    cameraLabel.textContent = "Requesting permission";
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {
+        facingMode: facingMode,
+        width: { ideal: 1280 },
+        height: { ideal: 720 }
+      }
+    });
+
+    video.srcObject = stream;
+    await video.play();
+
+    video.style.display = "block";
+    canvas.style.display = "block";
+    placeholder.style.display = "none";
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    statusDot.classList.add("active");
+    statusText.textContent = "CAMERA ACTIVE";
+    cameraLabel.textContent = "Live preview";
+
+  } catch (error) {
+    statusText.textContent = "CAMERA ERROR";
+    cameraLabel.textContent = "Permission required";
+    alert("Could not access camera. Please allow camera permission and use HTTPS.");
+    console.error(error);
+  }
+}
+
+function stopCamera() {
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+    stream = null;
+  }
+
+  video.srcObject = null;
+  video.style.display = "none";
+  canvas.style.display = "none";
+  placeholder.style.display = "block";
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  statusDot.classList.remove("active");
+  statusText.textContent = "SYSTEM OFFLINE";
+  cameraLabel.textContent = "Camera inactive";
+}
+
+startBtn.addEventListener("click", startCamera);
+stopBtn.addEventListener("click", stopCamera);
+
+switchBtn.addEventListener("click", async () => {
+  facingMode = facingMode === "user" ? "environment" : "user";
+
+  if (stream) {
+    await startCamera();
+  }
+});
+
+document.querySelectorAll(".effect").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".effect").forEach(item => {
+      item.classList.remove("selected");
+    });
+
+    button.classList.add("selected");
+    selectedEffect = button.dataset.effect;
+
+    console.log("Selected effect:", selectedEffect);
+  });
+});
+
+// Clean up camera when leaving the page
+window.addEventListener("pagehide", stopCamera);
+</script>
+
+</body>
+</html>
